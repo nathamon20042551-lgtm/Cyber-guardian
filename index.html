@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cyber Guardian - เกมป้องกันระบบไซเบอร์</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap');
+        
+        body {
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, #0f0f23 0%, #1a1a3e 50%, #2d1b69 100%);
+        }
+        
+        .cyber-grid {
+            background-image: 
+                linear-gradient(rgba(0, 255, 255, 0.1) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(0, 255, 255, 0.1) 1px, transparent 1px);
+            background-size: 40px 40px;
+        }
+        
+        .neon-glow {
+            box-shadow: 0 0 20px rgba(0, 255, 255, 0.5);
+            border: 2px solid #00ffff;
+        }
+        
+        .threat-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            transition: all 0.3s ease;
+        }
+        
+        .server-core {
+            background: radial-gradient(circle, #ff6b6b, #ee5a52);
+            animation: coreGlow 3s ease-in-out infinite alternate;
+        }
+        
+        @keyframes coreGlow {
+            from { box-shadow: 0 0 20px rgba(255, 107, 107, 0.5); }
+            to { box-shadow: 0 0 40px rgba(255, 107, 107, 0.8); }
+        }
+    </style>
+</head>
+<body class="min-h-screen text-white">
+    <div class="container mx-auto p-4">
+        <!-- Header -->
+        <div class="text-center mb-6">
+            <h1 class="text-4xl font-black text-cyan-400 mb-2">🛡️ CYBER GUARDIAN</h1>
+            <p class="text-lg text-cyan-200">ปกป้องระบบจากภัยไซเบอร์</p>
+        </div>
+
+        <!-- Game Stats -->
+        <div class="grid grid-cols-4 gap-4 mb-6">
+            <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                <div class="text-cyan-400 text-sm">CPU</div>
+                <div class="text-2xl font-bold" id="cpu">100</div>
+                <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                    <div class="bg-cyan-400 h-2 rounded-full" id="cpu-bar" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                <div class="text-green-400 text-sm">RAM</div>
+                <div class="text-2xl font-bold" id="ram">100</div>
+                <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                    <div class="bg-green-400 h-2 rounded-full" id="ram-bar" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                <div class="text-yellow-400 text-sm">Bandwidth</div>
+                <div class="text-2xl font-bold" id="bandwidth">100</div>
+                <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                    <div class="bg-yellow-400 h-2 rounded-full" id="bandwidth-bar" style="width: 100%"></div>
+                </div>
+            </div>
+            <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                <div class="text-red-400 text-sm">Security</div>
+                <div class="text-2xl font-bold" id="security">100</div>
+                <div class="w-full bg-gray-700 rounded-full h-2 mt-2">
+                    <div class="bg-red-400 h-2 rounded-full" id="security-bar" style="width: 100%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-12 gap-4">
+            <!-- Left Panel - Dice -->
+            <div class="col-span-2">
+                <div class="bg-gray-800 p-4 rounded-lg neon-glow mb-4">
+                    <h3 class="text-cyan-400 font-bold mb-3">🎲 ทอยลูกเต๋า</h3>
+                    <div class="flex flex-col gap-3">
+                        <button onclick="rollDice()" class="bg-cyan-600 hover:bg-cyan-700 px-4 py-2 rounded font-bold">
+                            ทอยเต๋า
+                        </button>
+                        <div class="flex gap-2">
+                            <div class="bg-gray-700 p-3 rounded text-center flex-1">
+                                <div class="text-xs text-gray-400">X</div>
+                                <div class="text-xl font-bold" id="dice-x">-</div>
+                            </div>
+                            <div class="bg-gray-700 p-3 rounded text-center flex-1">
+                                <div class="text-xs text-gray-400">Y</div>
+                                <div class="text-xl font-bold" id="dice-y">-</div>
+                            </div>
+                        </div>
+                        <div class="bg-gray-700 p-3 rounded text-center">
+                            <div class="text-xs text-gray-400">ความรุนแรง</div>
+                            <div class="text-xl font-bold" id="threat-level">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Turn Counter -->
+                <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                    <h3 class="text-cyan-400 font-bold mb-2">🕐 เทิร์น</h3>
+                    <div class="text-3xl font-bold text-center" id="turn-counter">1</div>
+                    <div class="text-sm text-center text-gray-400">/ 10</div>
+                </div>
+            </div>
+
+            <!-- Main Game Board -->
+            <div class="col-span-8">
+                <div class="bg-gray-900 p-4 rounded-lg neon-glow cyber-grid">
+                    <h3 class="text-cyan-400 font-bold mb-4 text-center">🖥️ เครือข่ายระบบ</h3>
+                    <div class="grid grid-cols-6 gap-2" id="game-board">
+                        <!-- Game board will be generated by JavaScript -->
+                    </div>
+                    
+                    <!-- Server Core -->
+                    <div class="mt-4 text-center">
+                        <div class="inline-block server-core p-4 rounded-lg">
+                            <div class="text-2xl">🏛️</div>
+                            <div class="text-sm font-bold">เซิร์ฟเวอร์หลัก</div>
+                            <div class="text-xs" id="server-health">100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Panel - Cards -->
+            <div class="col-span-2">
+                <!-- Defense Cards -->
+                <div class="bg-gray-800 p-4 rounded-lg neon-glow mb-4">
+                    <h3 class="text-green-400 font-bold mb-3">🛡️ การ์ดป้องกัน</h3>
+                    <div class="space-y-2" id="defense-cards">
+                        <!-- Defense cards will be generated -->
+                    </div>
+                    <button onclick="drawDefenseCard()" class="w-full bg-green-600 hover:bg-green-700 px-3 py-2 rounded text-sm font-bold mt-3">
+                        จั่วการ์ด
+                    </button>
+                </div>
+
+                <!-- Hand Cards -->
+                <div class="bg-gray-800 p-4 rounded-lg neon-glow">
+                    <h3 class="text-yellow-400 font-bold mb-3">🃏 การ์ดในมือ</h3>
+                    <div class="space-y-2" id="hand-cards">
+                        <!-- Hand cards will be shown here -->
+                    </div>
+                    <div class="text-xs text-gray-400 mt-2">
+                        <span id="hand-count">0</span>/3 ใบ
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="flex justify-center gap-4 mt-6">
+            <button onclick="showTutorial()" class="bg-purple-600 hover:bg-purple-700 px-6 py-3 rounded-lg font-bold">
+                📖 วิธีเล่น
+            </button>
+            <button onclick="nextTurn()" class="bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-bold">
+                ⏭️ เทิร์นถัดไป
+            </button>
+            <button onclick="resetGame()" class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-lg font-bold">
+                🔄 เริ่มเกมใหม่
+            </button>
+        </div>
+
+        <!-- Game Log -->
+        <div class="mt-6 bg-gray-800 p-4 rounded-lg neon-glow">
+            <h3 class="text-cyan-400 font-bold mb-3">📋 บันทึกเหตุการณ์</h3>
+            <div class="h-32 overflow-y-auto text-sm" id="game-log">
+                <div class="text-green-400">🎮 เกมเริ่มต้นแล้ว! ปกป้องเซิร์ฟเวอร์หลักให้ได้ 10 เทิร์น</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tutorial Modal -->
+    <div id="tutorial-modal" class="fixed inset-0 bg-black bg-opacity-75 hidden flex items-center justify-center z-50">
+        <div class="bg-gray-900 p-8 rounded-lg neon-glow max-w-4xl max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-3xl font-bold text-cyan-400">📖 วิธีเล่น Cyber Guardian</h2>
+                <button onclick="closeTutorial()" class="text-red-400 hover:text-red-300 text-2xl font-bold">✕</button>
+            </div>
+            
+            <div class="space-y-6 text-gray-200">
+                <!-- Game Objective -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-cyan-400 mb-3">🎯 เป้าหมายของเกม</h3>
+                    <ul class="space-y-2">
+                        <li>• ปกป้องเซิร์ฟเวอร์หลัก 🏛️ ให้อยู่รอดครบ 10 เทิร์น</li>
+                        <li>• ใช้การ์ดป้องกันเพื่อหยุดภัยคุกคามต่างๆ</li>
+                        <li>• จัดการทรัพยากรระบบให้เหมาะสม</li>
+                    </ul>
+                </div>
+
+                <!-- How to Play -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-green-400 mb-3">🎮 วิธีเล่น</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-bold text-yellow-400 mb-2">1. ทอยลูกเต๋า 🎲</h4>
+                            <p class="text-sm">• กดปุ่ม "ทอยเต๋า" เพื่อสุ่มตำแหน่งภัยคุกคาม</p>
+                            <p class="text-sm">• เต๋า X,Y = ตำแหน่งบนกระดาน</p>
+                            <p class="text-sm">• ความรุนแรง = ระดับความเสียหาย</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-yellow-400 mb-2">2. จั่วการ์ด 🃏</h4>
+                            <p class="text-sm">• กดปุ่ม "จั่วการ์ด" เพื่อได้การ์ดป้องกัน</p>
+                            <p class="text-sm">• มือสามารถถือได้สูงสุด 3 ใบ</p>
+                            <p class="text-sm">• การ์ดแต่ละใบใช้ทรัพยากรต่างกัน</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-yellow-400 mb-2">3. วางการ์ดป้องกัน 🛡️</h4>
+                            <p class="text-sm">• คลิกการ์ดในมือที่ต้องการใช้</p>
+                            <p class="text-sm">• คลิกตำแหน่งบนกระดานเพื่อวาง</p>
+                            <p class="text-sm">• ตรวจสอบทรัพยากรก่อนใช้</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-yellow-400 mb-2">4. จบเทิร์น ⏭️</h4>
+                            <p class="text-sm">• กดปุ่ม "เทิร์นถัดไป"</p>
+                            <p class="text-sm">• ระบบจะประมวลผลการโจมตี</p>
+                            <p class="text-sm">• ทรัพยากรจะฟื้นฟูบางส่วน</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Defense Cards -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-green-400 mb-3">🛡️ การ์ดป้องกัน</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🔥</div>
+                            <div class="font-bold">Firewall</div>
+                            <div class="text-sm text-cyan-400">ใช้ CPU: 20</div>
+                            <div class="text-xs">ป้องกันการโจมตี</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🤖</div>
+                            <div class="font-bold">AI Scanner</div>
+                            <div class="text-sm text-green-400">ใช้ RAM: 25</div>
+                            <div class="text-xs">ตรวจจับมัลแวร์</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🔐</div>
+                            <div class="font-bold">Encryption</div>
+                            <div class="text-sm text-yellow-400">ใช้ Bandwidth: 15</div>
+                            <div class="text-xs">เข้ารหัสข้อมูล</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">💾</div>
+                            <div class="font-bold">Backup System</div>
+                            <div class="text-sm text-red-400">ใช้ Security: 30</div>
+                            <div class="text-xs">สำรองข้อมูล</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Threats -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-red-400 mb-3">⚠️ ภัยคุกคาม</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🦠</div>
+                            <div class="font-bold">Malware</div>
+                            <div class="text-sm text-red-400">ความเสียหาย: 15</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">⚡</div>
+                            <div class="font-bold">DDoS Attack</div>
+                            <div class="text-sm text-red-400">ความเสียหาย: 25</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">🎣</div>
+                            <div class="font-bold">Phishing</div>
+                            <div class="text-sm text-red-400">ความเสียหาย: 10</div>
+                        </div>
+                        <div class="text-center">
+                            <div class="text-3xl mb-2">💀</div>
+                            <div class="font-bold">Ransomware</div>
+                            <div class="text-sm text-red-400">ความเสียหาย: 35</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Resources -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-cyan-400 mb-3">📊 ทรัพยากรระบบ</h3>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                        <div>
+                            <div class="text-cyan-400 font-bold">💻 CPU</div>
+                            <div class="text-sm">ใช้สำหรับ Firewall</div>
+                            <div class="text-xs text-gray-400">ฟื้นฟู +10 ต่อเทิร์น</div>
+                        </div>
+                        <div>
+                            <div class="text-green-400 font-bold">🧠 RAM</div>
+                            <div class="text-sm">ใช้สำหรับ AI Scanner</div>
+                            <div class="text-xs text-gray-400">ฟื้นฟู +10 ต่อเทิร์น</div>
+                        </div>
+                        <div>
+                            <div class="text-yellow-400 font-bold">📡 Bandwidth</div>
+                            <div class="text-sm">ใช้สำหรับ Encryption</div>
+                            <div class="text-xs text-gray-400">ฟื้นฟู +10 ต่อเทิร์น</div>
+                        </div>
+                        <div>
+                            <div class="text-red-400 font-bold">🔒 Security</div>
+                            <div class="text-sm">ใช้สำหรับ Backup System</div>
+                            <div class="text-xs text-gray-400">ฟื้นฟู +5 ต่อเทิร์น</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Tips -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-purple-400 mb-3">💡 เคล็ดลับ</h3>
+                    <ul class="space-y-2">
+                        <li>• วางการ์ดป้องกันในตำแหน่งที่คาดว่าจะมีภัยคุกคาม</li>
+                        <li>• จัดการทรัพยากรให้สมดุล อย่าใช้หมดในครั้งเดียว</li>
+                        <li>• สังเกตรูปแบบการโจมตีเพื่อวางแผนป้องกัน</li>
+                        <li>• Network Node (🔗) เป็นจุดเสี่ยงที่ควรป้องกัน</li>
+                        <li>• ถ้าไม่มีการ์ดป้องกันในตำแหน่งที่ถูกโจมตี เซิร์ฟเวอร์จะเสียหาย</li>
+                    </ul>
+                </div>
+
+                <!-- Win/Lose Conditions -->
+                <div class="bg-gray-800 p-4 rounded-lg">
+                    <h3 class="text-xl font-bold text-yellow-400 mb-3">🏆 เงื่อนไขชนะ-แพ้</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <h4 class="font-bold text-green-400 mb-2">🎉 ชนะ</h4>
+                            <p class="text-sm">• เซิร์ฟเวอร์หลักอยู่รอดครบ 10 เทิร์น</p>
+                            <p class="text-sm">• HP เซิร์ฟเวอร์เหลือมากกว่า 0</p>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-red-400 mb-2">💀 แพ้</h4>
+                            <p class="text-sm">• เซิร์ฟเวอร์หลัก HP ลดลงเหลือ 0</p>
+                            <p class="text-sm">• ระบบถูกทำลายก่อนครบ 10 เทิร์น</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mt-6">
+                <button onclick="closeTutorial()" class="bg-cyan-600 hover:bg-cyan-700 px-8 py-3 rounded-lg font-bold">
+                    เริ่มเล่นเลย! 🚀
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game State
+        let gameState = {
+            turn: 1,
+            resources: { cpu: 100, ram: 100, bandwidth: 100, security: 100 },
+            serverHealth: 100,
+            handCards: [],
+            boardState: Array(36).fill(null), // 6x6 grid
+            threats: [],
+            defenses: []
+        };
+
+        // Card Types
+        const defenseCards = [
+            { name: 'Firewall', cost: { cpu: 20 }, effect: 'ป้องกันการโจมตี', icon: '🔥' },
+            { name: 'AI Scanner', cost: { ram: 25 }, effect: 'ตรวจจับมัลแวร์', icon: '🤖' },
+            { name: 'Encryption', cost: { bandwidth: 15 }, effect: 'เข้ารหัสข้อมูล', icon: '🔐' },
+            { name: 'Backup System', cost: { security: 30 }, effect: 'สำรองข้อมูล', icon: '💾' }
+        ];
+
+        const threatCards = [
+            { name: 'Malware', damage: 15, icon: '🦠' },
+            { name: 'DDoS Attack', damage: 25, icon: '⚡' },
+            { name: 'Phishing', damage: 10, icon: '🎣' },
+            { name: 'Ransomware', damage: 35, icon: '💀' }
+        ];
+
+        // Initialize Game
+        function initGame() {
+            createGameBoard();
+            drawInitialCards();
+            updateDisplay();
+            logEvent('🎮 เกมเริ่มต้นแล้ว! ปกป้องเซิร์ฟเวอร์หลักให้ได้ 10 เทิร์น');
+        }
+
+        function createGameBoard() {
+            const board = document.getElementById('game-board');
+            board.innerHTML = '';
+            
+            for (let i = 0; i < 36; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'bg-gray-700 border border-cyan-400 h-12 w-12 rounded flex items-center justify-center cursor-pointer hover:bg-gray-600 transition-colors';
+                cell.dataset.index = i;
+                cell.onclick = () => selectCell(i);
+                
+                // Add some network nodes
+                if (i % 7 === 0 || i % 11 === 0) {
+                    cell.innerHTML = '🔗';
+                    cell.title = 'Network Node';
+                }
+                
+                board.appendChild(cell);
+            }
+        }
+
+        function drawInitialCards() {
+            for (let i = 0; i < 2; i++) {
+                drawDefenseCard();
+            }
+        }
+
+        function drawDefenseCard() {
+            if (gameState.handCards.length >= 3) {
+                logEvent('❌ ไม่สามารถจั่วการ์ดได้ มือเต็มแล้ว (3/3)');
+                return;
+            }
+            
+            const card = defenseCards[Math.floor(Math.random() * defenseCards.length)];
+            gameState.handCards.push({...card, id: Date.now()});
+            updateHandCards();
+            logEvent(`🃏 จั่วการ์ด: ${card.icon} ${card.name}`);
+        }
+
+        function rollDice() {
+            const diceX = Math.floor(Math.random() * 6) + 1;
+            const diceY = Math.floor(Math.random() * 6) + 1;
+            const threatLevel = Math.floor(Math.random() * 6) + 1;
+            
+            document.getElementById('dice-x').textContent = diceX;
+            document.getElementById('dice-y').textContent = diceY;
+            document.getElementById('threat-level').textContent = threatLevel;
+            
+            // Calculate board position
+            const position = (diceY - 1) * 6 + (diceX - 1);
+            spawnThreat(position, threatLevel);
+            
+            logEvent(`🎲 ทอยเต๋า: (${diceX},${diceY}) ความรุนแรง: ${threatLevel}`);
+        }
+
+        function spawnThreat(position, level) {
+            const cell = document.querySelector(`[data-index="${position}"]`);
+            if (cell) {
+                const threat = threatCards[Math.floor(Math.random() * threatCards.length)];
+                const damage = threat.damage + (level * 5);
+                
+                cell.innerHTML = threat.icon;
+                cell.className += ' threat-pulse bg-red-600';
+                cell.title = `${threat.name} (${damage} damage)`;
+                
+                gameState.threats.push({ position, damage, name: threat.name });
+                logEvent(`⚠️ ภัยคุกคาม: ${threat.icon} ${threat.name} ปรากฏที่ตำแหน่ง (${(position % 6) + 1}, ${Math.floor(position / 6) + 1})`);
+            }
+        }
+
+        function selectCell(index) {
+            if (gameState.handCards.length === 0) {
+                logEvent('❌ ไม่มีการ์ดในมือที่จะใช้');
+                return;
+            }
+            
+            // Use first card in hand for simplicity
+            const card = gameState.handCards[0];
+            if (canAffordCard(card)) {
+                useCard(card, index);
+                gameState.handCards.shift();
+                updateHandCards();
+                updateDisplay();
+            } else {
+                logEvent('❌ ทรัพยากรไม่เพียงพอในการใช้การ์ดนี้');
+            }
+        }
+
+        function canAffordCard(card) {
+            for (let resource in card.cost) {
+                if (gameState.resources[resource] < card.cost[resource]) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function useCard(card, position) {
+            // Deduct resources
+            for (let resource in card.cost) {
+                gameState.resources[resource] -= card.cost[resource];
+            }
+            
+            // Place defense
+            const cell = document.querySelector(`[data-index="${position}"]`);
+            if (cell) {
+                cell.innerHTML = card.icon;
+                cell.className = cell.className.replace('bg-gray-700', 'bg-green-600');
+                cell.title = `${card.name}: ${card.effect}`;
+            }
+            
+            gameState.defenses.push({ position, card: card.name });
+            logEvent(`✅ ติดตั้ง ${card.icon} ${card.name} ที่ตำแหน่ง ${position + 1}`);
+        }
+
+        function nextTurn() {
+            gameState.turn++;
+            
+            // Process threats
+            processThreats();
+            
+            // Check win/lose conditions
+            if (gameState.turn > 10) {
+                if (gameState.serverHealth > 0) {
+                    logEvent('🎉 ชนะแล้ว! คุณปกป้องระบบได้สำเร็จ!');
+                    alert('🎉 ยินดีด้วย! คุณปกป้องระบบได้สำเร็จ!');
+                } else {
+                    logEvent('💀 แพ้แล้ว! เซิร์ฟเวอร์หลักถูกทำลาย');
+                    alert('💀 เกมจบ! เซิร์ฟเวอร์หลักถูกทำลาย');
+                }
+                return;
+            }
+            
+            if (gameState.serverHealth <= 0) {
+                logEvent('💀 แพ้แล้ว! เซิร์ฟเวอร์หลักถูกทำลาย');
+                alert('💀 เกมจบ! เซิร์ฟเวอร์หลักถูกทำลาย');
+                return;
+            }
+            
+            // Regenerate some resources
+            gameState.resources.cpu = Math.min(100, gameState.resources.cpu + 10);
+            gameState.resources.ram = Math.min(100, gameState.resources.ram + 10);
+            gameState.resources.bandwidth = Math.min(100, gameState.resources.bandwidth + 10);
+            gameState.resources.security = Math.min(100, gameState.resources.security + 5);
+            
+            updateDisplay();
+            logEvent(`⏭️ เทิร์นที่ ${gameState.turn} เริ่มต้น`);
+        }
+
+        function processThreats() {
+            gameState.threats.forEach(threat => {
+                const defenseAtPosition = gameState.defenses.find(d => d.position === threat.position);
+                
+                if (!defenseAtPosition) {
+                    // Threat reaches server
+                    gameState.serverHealth -= threat.damage;
+                    logEvent(`💥 ${threat.name} โจมตีเซิร์ฟเวอร์หลัก! (-${threat.damage} HP)`);
+                } else {
+                    logEvent(`🛡️ ${defenseAtPosition.card} ป้องกัน ${threat.name} สำเร็จ!`);
+                }
+            });
+            
+            // Clear threats
+            gameState.threats = [];
+            
+            // Clear threat visuals
+            document.querySelectorAll('.threat-pulse').forEach(cell => {
+                cell.className = cell.className.replace(' threat-pulse bg-red-600', '');
+                if (!cell.innerHTML.match(/[🔥🤖🔐💾]/)) {
+                    cell.innerHTML = cell.innerHTML.match(/🔗/) ? '🔗' : '';
+                }
+            });
+        }
+
+        function updateDisplay() {
+            // Update resource bars
+            Object.keys(gameState.resources).forEach(resource => {
+                const value = gameState.resources[resource];
+                document.getElementById(resource).textContent = value;
+                document.getElementById(`${resource}-bar`).style.width = `${value}%`;
+            });
+            
+            // Update server health
+            document.getElementById('server-health').textContent = `${Math.max(0, gameState.serverHealth)}%`;
+            
+            // Update turn counter
+            document.getElementById('turn-counter').textContent = gameState.turn;
+        }
+
+        function updateHandCards() {
+            const container = document.getElementById('hand-cards');
+            container.innerHTML = '';
+            
+            gameState.handCards.forEach((card, index) => {
+                const cardElement = document.createElement('div');
+                cardElement.className = 'bg-gray-700 p-2 rounded cursor-pointer card-hover';
+                cardElement.innerHTML = `
+                    <div class="text-center">
+                        <div class="text-lg">${card.icon}</div>
+                        <div class="text-xs font-bold">${card.name}</div>
+                        <div class="text-xs text-gray-400">${card.effect}</div>
+                    </div>
+                `;
+                cardElement.onclick = () => {
+                    logEvent(`🃏 เลือกการ์ด: ${card.icon} ${card.name} - คลิกที่ตำแหน่งบนกระดานเพื่อใช้`);
+                };
+                container.appendChild(cardElement);
+            });
+            
+            document.getElementById('hand-count').textContent = gameState.handCards.length;
+        }
+
+        function resetGame() {
+            gameState = {
+                turn: 1,
+                resources: { cpu: 100, ram: 100, bandwidth: 100, security: 100 },
+                serverHealth: 100,
+                handCards: [],
+                boardState: Array(36).fill(null),
+                threats: [],
+                defenses: []
+            };
+            
+            document.getElementById('game-log').innerHTML = '';
+            initGame();
+        }
+
+        function logEvent(message) {
+            const log = document.getElementById('game-log');
+            const entry = document.createElement('div');
+            entry.className = 'mb-1 text-cyan-200';
+            entry.textContent = `[เทิร์น ${gameState.turn}] ${message}`;
+            log.appendChild(entry);
+            log.scrollTop = log.scrollHeight;
+        }
+
+        function showTutorial() {
+            document.getElementById('tutorial-modal').classList.remove('hidden');
+        }
+
+        function closeTutorial() {
+            document.getElementById('tutorial-modal').classList.add('hidden');
+        }
+
+        // Close tutorial when clicking outside
+        document.getElementById('tutorial-modal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeTutorial();
+            }
+        });
+
+        // Initialize game on load
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9841a33085d14b7d',t:'MTc1ODcxMDE1Mi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
